@@ -8,9 +8,20 @@ on:
         required: true
         type: string
       node-version:
-        description: 'Node.js version to be used.'
-        required: true
+        description: 'Node.js version to be used. Leave empty to skip Node.js setup and the front-end build (fine when tests call withoutVite()).'
+        required: false
         type: string
+        default: ''
+      php-coverage:
+        description: 'PHP coverage driver (xdebug, pcov or none). Coverage drivers slow the suite down, so only enable one when collecting coverage.'
+        required: false
+        type: string
+        default: 'none'
+      parallel:
+        description: 'Run the suite in parallel with ParaTest (brianium/paratest must be a dev dependency).'
+        required: false
+        type: boolean
+        default: false
       mysql-image:
         description: 'MySQL image to be used.'
         required: false
@@ -55,11 +66,11 @@ jobs:
         uses: actions/checkout@v6
 
       - name: Set up Laravel
-        uses: dascentral/reusable-workflows/.github/actions/laravel-setup@v0.7.6
+        uses: dascentral/reusable-workflows/.github/actions/laravel-setup@v0.8.0
         with:
           php-version: ${{ inputs.php-version }}
           node-version: ${{ inputs.node-version }}
-          php-coverage: xdebug
+          php-coverage: ${{ inputs.php-coverage }}
           composer-auth: ${{ secrets.composer-auth }}
           env-file: ${{ inputs.env-file }}
 
@@ -67,10 +78,11 @@ jobs:
         run: php artisan key:generate
 
       - name: Build front-end assets
+        if: inputs.node-version != ''
         run: npm run build
 
       - name: Run tests
-        run: php artisan test
+        run: php artisan test ${{ inputs.parallel && '--parallel' || '' }}
 
       # - name: Run tests with coverage
       #   run: |
