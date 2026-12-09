@@ -34,7 +34,11 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
+        with:
+          # Check out the branch (not the detached PR merge commit) so auto-commit can push.
+          # Empty on push events, where checkout falls back to the triggering ref.
+          ref: ${{ github.head_ref }}
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -42,7 +46,7 @@ jobs:
           php-version: ${{ inputs.php-version }}
 
       - name: Set up Node.js
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ inputs.node-version }}
           cache: 'npm'
@@ -76,7 +80,7 @@ jobs:
 
       - name: Commit Changes
         if: ${{ inputs.commit-changes }}
-        uses: stefanzweifel/git-auto-commit-action@v5
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
           commit_message: Fix code style
           commit_options: '--no-verify'

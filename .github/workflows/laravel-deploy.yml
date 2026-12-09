@@ -54,7 +54,7 @@ jobs:
 
     steps:
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Laravel
         uses: dascentral/reusable-workflows/.github/actions/laravel-setup@v0.8.0
